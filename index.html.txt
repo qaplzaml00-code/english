@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Analysis of LLMs | YandexGPT vs GigaChat</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
+            scroll-behavior: smooth;
+        }
+
+        .slide {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .slide:last-child {
+            border-bottom: none;
+        }
+
+        /* header / footer like reference */
+        .slide-header {
+            font-size: 0.9rem;
+            color: #3b82f6;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .slide-number {
+            background: #e2e8f0;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: #1e293b;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin: 1rem 0 1rem 0;
+            line-height: 1.2;
+        }
+
+        h2 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            margin: 1rem 0 1.5rem 0;
+            color: #0f172a;
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 1.5rem 0 0.75rem 0;
+            color: #1e293b;
+        }
+
+        .goal-grid, .methods-grid, .results-grid {
+            display: flex;
+            gap: 2rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border: 1px solid #eef2ff;
+            flex: 1;
+            transition: all 0.2s ease;
+        }
+
+        .card i {
+            font-size: 2rem;
+            color: #3b82f6;
+            margin-bottom: 1rem;
+        }
+
+        .card h4 {
+            font-size: 1.3rem;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+        }
+
+        .comparison-table {
+            display: flex;
+            gap: 1rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .model-col {
+            flex: 1;
+            background: white;
+            border-radius: 24px;
+            padding: 1.5rem;
+            border: 1px solid #eef2ff;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+        }
+
+        .model-col h3 {
+            margin-top: 0;
+            border-bottom: 3px solid #3b82f6;
+            display: inline-block;
+            padding-bottom: 0.3rem;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .feature-list li {
+            margin: 0.8rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .feature-list i {
+            width: 1.6rem;
+            color: #3b82f6;
+        }
+
+        .badge {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .result-stats {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            text-align: center;
+            background: white;
+            padding: 1.2rem 2rem;
+            border-radius: 32px;
+            border: 1px solid #eef2ff;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #3b82f6;
+        }
+
+        .two-columns {
+            display: flex;
+            gap: 2rem;
+            margin: 1.5rem 0;
+        }
+
+        .col {
+            flex: 1;
+        }
+
+        .hallucination {
+            background: #fee2e2;
+            border-left: 5px solid #ef4444;
+            padding: 1rem;
+            border-radius: 16px;
+            margin: 1.5rem 0;
+        }
+
+        .timeline {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            margin: 2rem 0;
+            gap: 0.5rem;
+        }
+
+        .timeline-item {
+            background: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 40px;
+            border: 1px solid #e2e8f0;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .arrow-scheme {
+            background: #f1f5f9;
+            padding: 1rem;
+            text-align: center;
+            border-radius: 40px;
+            font-family: monospace;
+            font-size: 1.1rem;
+            margin: 1rem 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 700px) {
+            .slide { padding: 2rem 1rem; }
+            h1 { font-size: 2.2rem; }
+            h2 { font-size: 1.6rem; }
+            .two-columns { flex-direction: column; }
+            .comparison-table { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SLIDE 1 -->
+    <div class="slide">
+        <div class="slide-header">
+            <span>🤖 Large Language Models · Russian Case Study</span>
+            <span class="slide-number">1 / 6</span>
+        </div>
+        <h1>Analysis of Large Language Models<br>A Case Study of Russian Neural Networks</h1>
+        <p style="font-size: 1.2rem; margin: 1rem 0; color: #334155;">YandexGPT vs GigaChat · Quality, Hallucinations & Practical Use</p>
+        <div style="margin-top: 3rem;">
+            <p><strong>Work performed by Aleksandra Keldysheva</strong></p>
+            <p style="color: #475569;">Supervisor: Natalia Latypova, PhD<br>Udmurt State University, 2026</p>
+        </div>
+    </div>
+
+    <!-- SLIDE 2 -->
+    <div class="slide">
+        <div class="slide-header">
+            <span>📐 Theoretical foundations</span>
+            <span class="slide-number">2 / 6</span>
+        </div>
+        <h2>How Language Models Work: From Markov to Transformers</h2>
+        <div class="timeline">
+            <span class="timeline-item">1906 Markov chains</span>
+            <span class="timeline-item">1948 N-grams</span>
+            <span class="timeline-item">1990s RNN</span>
+            <span class="timeline-item">1997 LSTM</span>
+            <span class="timeline-item">2017 Transformers</span>
+        </div>
+        <div class="arrow-scheme">
+            input → self-attention → FFN → output
+        </div>
+        <p style="margin-top: 1rem;">Self-attention allows each token to interact with every other token in parallel — the foundation of modern LLMs.</p>
+        <div class="card" style="margin-top: 1rem; background: #eff6ff;">
+            <i class="fas fa-brain"></i>
+            <h4>Key insight</h4>
+            <p>Transformer architecture replaced recurrent networks, solving the long‑context problem and enabling massive scaling.</p>
+        </div>
+    </div>
+
+    <!-- SLIDE 3 -->
+    <div class="slide">
+        <div class="slide-header">
+            <span>🇷🇺 Russian LLMs</span>
+            <span class="slide-number">3 / 6</span>
+        </div>
+        <h2>YandexGPT vs GigaChat</h2>
+        <div class="comparison-table">
+            <div class="model-col">
+                <h3>YandexGPT 5.1 Pro</h3>
+                <ul class="feature-list">
+                    <li><i class="fas fa-microchip"></i> Transformer</li>
+                    <li><i class="fas fa-globe"></i> Internet search (Yandex)</li>
+                    <li><i class="fas fa-comment"></i> Text only</li>
+                    <li><i class="fas fa-memory"></i> 32K tokens context</li>
+                    <li><i class="fas fa-coffee"></i> Free: 20 req/day</li>
+                    <li><i class="fas fa-ruble-sign"></i> API: 0.4–2 RUB / 1K tokens</li>
+                </ul>
+            </div>
+            <div class="model-col">
+                <h3>GigaChat MAX</h3>
+                <ul class="feature-list">
+                    <li><i class="fas fa-layer-group"></i> Ensemble (NeONKA)</li>
+                    <li><i class="fas fa-plug"></i> No internet search</li>
+                    <li><i class="fas fa-image"></i> Multimodal (text + image + audio)</li>
+                    <li><i class="fas fa-memory"></i> <strong>128K tokens</strong> (4x larger)</li>
+                    <li><i class="fas fa-infinity"></i> Free: no hard limit</li>
+                    <li><i class="fas fa-ruble-sign"></i> API: 0.2 RUB / 1K tokens</li>
+                </ul>
+            </div>
+        </div>
+        <div class="badge" style="display: inline-block;">⭐ GigaChat: cheaper API + larger context</div>
+    </div>
+
+    <!-- SLIDE 4 -->
+    <div class="slide">
+        <div class="slide-header">
+            <span>🔬 Experimental methodology</span>
+            <span class="slide-number">4 / 6</span>
+        </div>
+        <h2>Experiment Design</h2>
+        <div style="font-size: 2.5rem; font-weight: 700; color: #3b82f6; margin: 0.5rem 0;">📅 April 19, 2026</div>
+        <div class="two-columns">
+            <div class="col">
+                <h3>📋 5 query categories</h3>
+                <ul class="feature-list">
+                    <li><i class="fas fa-check-circle"></i> Factual</li>
+                    <li><i class="fas fa-check-circle"></i> Explanatory</li>
+                    <li><i class="fas fa-check-circle"></i> Logical</li>
+                    <li><i class="fas fa-check-circle"></i> Creative</li>
+                    <li><i class="fas fa-check-circle"></i> Programming</li>
+                </ul>
+            </div>
+            <div class="col">
+                <h3>🎯 5 evaluation criteria (1–5)</h3>
+                <ul class="feature-list">
+                    <li><i class="fas fa-spell-check"></i> Grammar (no errors)</li>
+                    <li><i class="fas fa-link"></i> Coherence (no contradictions)</li>
+                    <li><i class="fas fa-bullseye"></i> Usefulness (solves task)</li>
+                    <li><i class="fas fa-ban"></i> No hallucinations</li>
+                    <li><i class="fas fa-palette"></i> Style (tone matches query)</li>
+                </ul>
+            </div>
+        </div>
+        <p style="background: #f1f5f9; padding: 0.75rem; border-radius: 32px; text-align: center;">📊 Scale: 1 (worst) → 5 (best) · 13 queries total</p>
+    </div>
+
+    <!-- SLIDE 5 -->
+    <div class="slide">
+        <div class="slide-header">
+            <span>📈 Experimental results</span>
+            <span class="slide-number">5 / 6</span>
+        </div>
+        <h2>Key Results</h2>
+        <div class="result-stats">
+            <div class="stat"><div class="stat-number">4.90</div><div>YandexGPT</div><div class="badge">avg score</div></div>
+            <div class="stat"><div class="stat-number">4.92</div><div>GigaChat</div><div class="badge">avg score</div></div>
+        </div>
+        <div class="two-columns">
+            <div class="col">
+                <h3>✅ Strengths</h3>
+                <ul class="feature-list">
+                    <li><i class="fas fa-chart-line"></i> Factual: both high (4.75–4.85)</li>
+                    <li><i class="fas fa-chart-line"></i> Logical: perfect 5.0 both</li>
+                    <li><i class="fas fa-code"></i> Programming: YandexGPT (multiple solutions)</li>
+                    <li><i class="fas fa-feather-alt"></i> Creative: GigaChat better (poetry 5.0)</li>
+                </ul>
+            </div>
+            <div class="col">
+                <div class="hallucination">
+                    <i class="fas fa-exclamation-triangle"></i> <strong>Hallucination example</strong><br>
+                    Q: How many moons does Jupiter have?<br>
+                    YandexGPT: <strong>111</strong> ❌<br>
+                    GigaChat: <strong>101</strong> ✅ (correct answer)
+                </div>
+            </div>
+        </div>
+        <p style="margin-top: 1rem;">📌 Overall difference is minimal (0.02 points), but each model has specific strengths depending on the task type.</p>
+    </div>
+
+    <!-- SLIDE 6 -->
+    <div class="slide">
+        <div class="slide-header">
+            <span>🎯 Conclusions</span>
+            <span class="slide-number">6 / 6</span>
+        </div>
+        <h2>Conclusions & Practical Recommendations</h2>
+        <div class="two-columns">
+            <div class="col card">
+                <i class="fas fa-search" style="font-size: 1.8rem;"></i>
+                <h4>Choose YandexGPT if you need:</h4>
+                <ul class="feature-list">
+                    <li>⚡ Quick factual answers</li>
+                    <li>💻 Programming help (multiple variants)</li>
+                    <li>🌐 Up‑to‑date info (search integration)</li>
+                    <li>📄 Concise, no extra text</li>
+                </ul>
+            </div>
+            <div class="col card">
+                <i class="fas fa-paintbrush" style="font-size: 1.8rem;"></i>
+                <h4>Choose GigaChat if you need:</h4>
+                <ul class="feature-list">
+                    <li>📖 Detailed explanations</li>
+                    <li>🎨 Creative writing (poems, slogans)</li>
+                    <li>📚 Long document analysis (128K tokens)</li>
+                    <li>🖼️ Multimodal tasks (text + images)</li>
+                </ul>
+            </div>
+        </div>
+        <div style="background: #0f172a; color: white; padding: 1.5rem; border-radius: 32px; text-align: center; margin: 2rem 0;">
+            ⭐ Both models are mature, competitive and ready for real‑world Russian‑language tasks.
+        </div>
+        <p style="text-align: center; font-size: 1.2rem;">Thank you for your attention!<br>Q&A</p>
+    </div>
+
+    <footer>
+        Aleksandra Keldysheva · Udmurt State University · 2026
+    </footer>
+</body>
+</html>
